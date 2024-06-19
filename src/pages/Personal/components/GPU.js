@@ -8,7 +8,7 @@ const brandList = [
   { id: 2, name: 'NVDIA' },
   { id: 3, name: 'APPLE' },
 ];
-const NodeStatus = (props) => {
+const Gpu = (props) => {
   const [sysList, setSysList] = useState([
     { id: 1, name: 'Docker (recommend)' },
     { id: 2, name: 'MAC' },
@@ -49,55 +49,58 @@ const NodeStatus = (props) => {
   };
 
   return (
-    <section className={styles['gpu-check']}>
-      <hgroup className="df ai_c jc_sb">
-        <div>
+    <div className={styles['gpu']}>
+      <section className={styles['gpu-check']}>
+        <hgroup>
           <h1>Check your GPU</h1>
           <span>This is the prompt text</span>
-        </div>
-        <SearchInput />
-      </hgroup>
-      <div className={styles['gpu-container']}>
-        <nav>
-          {brandList.map((item) => (
-            <button
-              key={item.id}
-              className={active == item.id && styles['active']}
-              onClick={() => onBrandChange(item.id)}
-            >
-              {item.name}
-            </button>
-          ))}
-        </nav>
-        <div className={styles['gpu-list']}>
-          <ul>
-            {gpuList.map((item) => (
-              <li key={item.name}>
-                <div className={styles['icon-box']}>
-                  <img src={require('@/assets/svgs/cpu.svg')} />
-                </div>
-                <div className={styles['info']}>
-                  <div className={styles['name']}>GPU</div>
-                  <div
-                    className={`${styles['status']} ${
-                      item.status && styles['active']
-                    }`}
-                  >
-                    on-line
-                  </div>
-                </div>
-                <div className={styles['online-time']}>{item.onlineTime}</div>
-              </li>
+        </hgroup>
+        <div className={styles['gpu-container']}>
+          <nav>
+            {brandList.map((item) => (
+              <button
+                key={item.id}
+                className={active == item.id && styles['active']}
+                onClick={() => onBrandChange(item.id)}
+              >
+                {item.name}
+              </button>
             ))}
-          </ul>
+          </nav>
+          <div className={styles['gpu-list']}>
+            <ul>
+              {gpuList.map((item) => (
+                <li key={item.name}>
+                  <div className={styles['icon-box']}>
+                    <img src={require('@/assets/svgs/cpu.svg')} />
+                  </div>
+                  <div className={styles['info']}>
+                    <div className={styles['name']}>GPU</div>
+                    <div
+                      className={`${styles['status']} ${
+                        item.status && styles['active']
+                      }`}
+                    >
+                      on-line
+                    </div>
+                  </div>
+                  <div className={styles['online-time']}>{item.onlineTime}</div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
-      <div className={styles['tip']}>
+        <div className={styles['tip']}>
+          Please use a supported GPU or you will not be able to join the
+          network. If you would like to add a GPU model, please contact us
+        </div>
+      </section>
+      <div className={styles['android-tip']}>
         Please use a supported GPU or you will not be able to join the network.
         If you would like to add a GPU model, please contact us
       </div>
-    </section>
+    </div>
   );
 };
 
-export default NodeStatus;
+export default Gpu;
