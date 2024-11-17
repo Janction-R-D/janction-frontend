@@ -1,37 +1,88 @@
-import JanctionRadio from '@/components/JanctionRadio';
 import JanctionTable from '@/components/JanctionTable';
-import SearchInput from '@/components/SeachInput';
+import { fetchNodesList } from '@/services/genesis';
+import { calculateDuration } from '@/utils/datetime';
+import { getNodeStatusMatch } from '@/utils/lang';
+import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
-import { BAND_COLUMNS, COMPUTE_MODE, DEFAULT_COMPUTE_MODE } from '../../extra';
-import styles from './index.less';
 import PurchaseSubCard from '../Card/SubCard';
 
 const ProductList = (props) => {
   const { value, onChange } = props;
-  const [list, setList] = useState([{ id: 1 }, { id: 2 }]);
-  const [computeMode, setComputeMode] = useState(DEFAULT_COMPUTE_MODE.value);
+  const [list, setList] = useState([]);
   const [selectKey, setSelectKey] = useState();
+
+  useEffect(() => {
+    getList();
+  }, []);
+  const getList = async () => {
+    try {
+      const res = await fetchNodesList();
+      setList(
+        (res || []).filter((node) => {
+          const { isListed } = getNodeStatusMatch(node);
+          return isListed;
+        }),
+      );
+    } catch (error) {
+      console.log('『error』', error);
+    }
+  };
 
   useEffect(() => {
     setSelectKey(value);
   }, [value]);
 
-  const onComputeModeChange = (mode) => {
-    setComputeMode(mode);
-  };
+  const columns = [
+    {
+      title: 'Device ID',
+      dataIndex: 'id',
+      key: 'deviceId',
+      width: 'auto',
+      ellipsis: true,
+    },
+    {
+      title: 'CHIP/GPUS',
+      dataIndex: 'chipGpu',
+      key: 'chipGpu',
+      ellipsis: true,
+      width: 'auto',
+      render: (text, record) => {
+        if (!record.gpu_chip && !record.cpu_chip) return '--';
+        return `${record.gpu_chip || ''} ${record.cpu_chip || ''}`;
+      },
+    },
+    {
+      title: (
+        <div>
+          <p>Node running time</p>
+          <p>UP FOR </p>
+        </div>
+      ),
+      dataIndex: 'last_start_at',
+      width: 'auto',
+      render: (text) => {
+        if (!text) return '--';
+        return calculateDuration(text, { showSeconds: false });
+      },
+    },
+
+    {
+      title: 'list time',
+      dataIndex: 'last_config_at',
+      width: 'auto',
+      key: 'time',
+      render: (text) => {
+        if (!text) return '--';
+        return dayjs(text).format('YYYY-MM-DD HH:mm:ss');
+      },
+    },
+  ];
+
   return (
     <PurchaseSubCard>
-      <div className={styles['filter']}>
-        <JanctionRadio
-          defaultValue={computeMode}
-          options={COMPUTE_MODE}
-          onChange={onComputeModeChange}
-        />
-        <SearchInput />
-      </div>
       <JanctionTable
         bordered={false}
-        columns={BAND_COLUMNS}
+        columns={columns}
         dataSource={list}
         pagination={false}
         rowKey="id"
@@ -39,7 +90,7 @@ const ProductList = (props) => {
           selectedRowKeys: [selectKey],
           onChange: (selectedRowKeys, selectedRows) => {
             setSelectKey(selectedRowKeys[0]);
-            onChange(selectedRowKeys[0]);
+            onChange(selectedRowKeys[0], selectedRows[0]);
           },
         }}
       />
