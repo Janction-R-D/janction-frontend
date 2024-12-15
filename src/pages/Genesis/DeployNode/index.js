@@ -5,7 +5,7 @@ import styles from './index.less';
 import Step3 from './components/RunNode';
 import StepChart from './components/StepChart';
 import Step1 from './components/System';
-import { Redirect, useModel } from 'umi';
+import { history, Redirect, useModel } from 'umi';
 import { renderBackgroudImg } from '@/utils/lang';
 import banner1 from '@/assets/images/genesis/banner1.png';
 import BuyNode from './components/BuyNode';
@@ -44,7 +44,6 @@ const Nodes = (props) => {
     if (!step) return;
     setCurStep(step);
   };
-
   const onNext = () => {
     const step = stepsList.find((item) => item.value == curStep['nextstep']);
     if (!step) return;
@@ -77,6 +76,7 @@ const Nodes = (props) => {
       </div>
     );
   };
+
   if (isLessee) return <Redirect to="/genesis/dashboard"></Redirect>;
   return (
     <>
