@@ -3,26 +3,30 @@ import purchase from '@/assets/images/genesis/purchase.png';
 import { ADDRESS } from '@/constant';
 import { fetchBeneficiary } from '@/services/genesis/distribution';
 import contract from '@/utils/contract';
-import { Button, Input, Modal } from 'antd';
+import { Button, Input, message, Modal } from 'antd';
 import numeral from 'numeral';
 import { useEffect, useState } from 'react';
 import styles from './node.less';
 import { history } from 'umi';
 import { fetchInviteAccept } from '@/services/genesis';
+import { useAccount } from 'wagmi';
 
-export default function BuyNode({ item, initialState, inviterCode }) {
+export default function BuyNode({ inviterCode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isComming, setIsComming] = useState(false);
   const [isPay, setIsPay] = useState(false);
-  const [price, setPrice] = useState(1000);
+  const [price, setPrice] = useState(0);
   const [addressList, setAddressList] = useState([]);
   const [benefitList, setBenefitList] = useState([]);
   const [qty, setQty] = useState(1);
+
+  const { address } = useAccount();
+
   const verifyUser = () => {
     if (inviterCode) {
-      if (initialState?.userAccount?.address) {
+      if (address) {
         const data = {
-          receive_address: initialState.userAccount.address,
+          receive_address: address,
           // code: '4430a4fb-bc3e-4100-a0ea-3527e8e51606',
           code: inviterCode,
         };
@@ -38,7 +42,7 @@ export default function BuyNode({ item, initialState, inviterCode }) {
       history.push(`/login?inviterCode=${inviterCode}`, {
         inviterCode: inviterCode,
       });
-    } else if (initialState?.userAccount?.address) {
+    } else if (address) {
       setIsOpen(true);
     }
   };
@@ -49,6 +53,10 @@ export default function BuyNode({ item, initialState, inviterCode }) {
   const getPrice = async () => {
     try {
       const res = await fetchBeneficiary();
+      if (res?.code == 40411) {
+        message.warning(res.msg);
+        return;
+      }
       const beneficiaryAddress = (res?.split || []).map(
         (item) => item.receive_address,
       );
@@ -99,7 +107,7 @@ export default function BuyNode({ item, initialState, inviterCode }) {
 
   const handlePay = async () => {
     try {
-      await contract.distribute(ADDRESS.USDT, addressList, benefitList);
+      await contract.distribute(address, price, addressList, benefitList);
       setIsOpen(false);
       setTimeout(() => {
         setIsPay(true);

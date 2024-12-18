@@ -10,6 +10,7 @@ import { renderBackgroudImg } from '@/utils/lang';
 import banner1 from '@/assets/images/genesis/banner1.png';
 import BuyNode from './components/BuyNode';
 import { fetchInviteAccept } from '@/services/genesis';
+import NTFBanner from './components/NTFBanner';
 
 const DEFAULT = {
   system: SYSTEM_LIST[0].value,
@@ -157,19 +158,7 @@ const Nodes = (props) => {
       <div className={styles['android-pre-next-btn']}>
         {renderStepBtn(banner1)}
       </div>
-      <div className={styles['banner']} style={renderBackgroudImg(banner1)}>
-        <h1>Deploy node</h1>
-        <p>
-          Directly purchase deployed Janction mining machine nodes to share more
-          profits！ Currently holding Janction Landlord NFT to participate in
-          the computing power provider network！
-        </p>
-        <BuyNode
-          item={curStep}
-          initialState={initialState}
-          inviterCode={inviterCode}
-        />
-      </div>
+      <NTFBanner />
     </>
   );
 };
