@@ -1,6 +1,9 @@
 .aside-wrapper {
   flex: 1;
-  min-width: 300px;
+  min-width: 350px;
+  // position: sticky;
+  // top: 0;
+  // left: 0;
   .aside-header {
     padding-block: 50px 20px;
     .aside-title {
@@ -8,7 +11,6 @@
     }
   }
   .aside-content {
-    border-bottom: 1px solid #fff;
     display: flex;
     flex-direction: column;
     min-height: 350px;
@@ -30,6 +32,11 @@
           gap: 12px;
           i {
             font-size: 1.15rem;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             border-radius: 8px;
             color: rgba(0, 225, 149, 1);
             background: rgba(52, 52, 52, 1);
@@ -39,6 +46,7 @@
             color: #fff;
             display: flex;
             flex-direction: column;
+            text-transform: uppercase;
           }
         }
         .price {
@@ -47,9 +55,25 @@
         }
       }
     }
+    .instance-empty {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      img {
+        width: 80px;
+        height: 80px;
+      }
+      p {
+        color: rgba(255, 255, 255, 0.4);
+      }
+    }
   }
   .aside-footer {
     margin-top: 20px;
+    padding-bottom: 90px;
     display: flex;
     align-items: center;
     justify-content: space-between;
