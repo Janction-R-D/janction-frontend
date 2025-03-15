@@ -4,13 +4,6 @@ import { Card, Checkbox } from 'antd';
 import styles from './index.less';
 
 export default function OperatingCard({ value, onChange }) {
-  // Asegura que el valor inicial sea el correcto
-  useEffect(() => {
-    if (!value) {
-      onChange?.(SYSTEM_LIST[0]?.value);
-    }
-  }, [value, onChange]);
-
   const handleCheckboxChange = (newValue) => {
     if (newValue !== value) {
       onChange?.(newValue); // Actualiza el formulario
