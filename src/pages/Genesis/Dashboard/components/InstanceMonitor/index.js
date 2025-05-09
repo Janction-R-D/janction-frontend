@@ -10,11 +10,14 @@ import {
 import MonitoringChart from './MonitoringChart';
 import styles from './index.less';
 import ResourceUtilization from './ResourceUtilization';
+import OperationModal from '@/pages/Genesis/Instance/InstanceComponents/OperationModal';
+import { fetchNodeList } from '@/services/genesis';
 
 const { TabPane } = Tabs;
 
 const InstanceMonitor = () => {
   const [activeTab, setActiveTab] = useState('cpu');
+  const [instance, setInstance] = useState({});
   const status = 'running'; // This should be passed as a prop or fetched from an API
   const dataMap = {
     cpu: [52, 48, 53, 12, 33, 50, 42, 35, 60, 75, 73, 55, 51],
@@ -29,7 +32,9 @@ const InstanceMonitor = () => {
     gpu: '%',
     network: ' Mbps',
   };
-
+  const getNode = () => {
+    //setear el valor de node
+  };
   return (
     <Card className={styles.card} bordered={false}>
       <header className={styles.main_header}>
@@ -82,7 +87,7 @@ const InstanceMonitor = () => {
             </div>
           </Button>
           <span className={styles['more']}>
-            More functions <i className="iconfont icon-down" />
+            <OperationModal record={instance} getAllNodes={getNode} />
           </span>
         </div>
       </header>
