@@ -13,6 +13,8 @@ const SignUp = ({
   setIsFlipped,
   isFlipped,
   setSuccessModalVisible,
+  mode,
+  setMode,
 }) => {
   const [countdown, setCountdown] = useState(0);
   const [form] = Form.useForm();
