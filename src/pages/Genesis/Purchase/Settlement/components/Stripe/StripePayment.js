@@ -14,7 +14,7 @@ import styles from './index.less';
 const stripePromise = loadStripe(process.env.JanctionStripe);
 
 // Subcomponente para el formulario de pago
-function CheckoutForm({ clientSecret, onCancel }) {
+function CheckoutForm({ clientSecret, onCancel, orderId }) {
   const stripe = useStripe();
   const elements = useElements();
   const [loading, setLoading] = useState(false);
@@ -27,7 +27,7 @@ function CheckoutForm({ clientSecret, onCancel }) {
     const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: `${window.location.origin}/genesis/purchase/success`,
+        return_url: `${window.location.origin}/genesis/purchase/success?order_id=${orderId}`,
       },
     });
 
@@ -54,10 +54,16 @@ function CheckoutForm({ clientSecret, onCancel }) {
   );
 }
 
-// Componente principal
-export default function StripePayment({ formValues, onPayBefore }) {
+export default function StripePayment({
+  formValues,
+  onPayBefore,
+  visible,
+  setVisible,
+  setMainModal,
+}) {
   const [clientSecret, setClientSecret] = useState(null);
-  const [modalVisible, setModalVisible] = useState(false);
+
+  const [orderId, setOrderId] = useState(false);
 
   const fetchSecret = async () => {
     const { value, unit } = formValues?.purDuration || {};
@@ -74,13 +80,18 @@ export default function StripePayment({ formValues, onPayBefore }) {
     };
 
     try {
-      const { stripe: stripeData } = await fetchCreateOrders(payload);
+      const { stripe: stripeData, order } = await fetchCreateOrders(payload);
+      if (!order?.id) {
+        message.error('Failed to get order info');
+        return;
+      }
       if (!stripeData?.client_secret) {
         message.error('Failed to get client_secret');
         return;
       }
+      setOrderId(order.id);
       setClientSecret(stripeData.client_secret);
-      setModalVisible(true);
+      setVisible(true);
     } catch (err) {
       console.error(err);
       message.error('Failed to initialize payment');
@@ -89,7 +100,8 @@ export default function StripePayment({ formValues, onPayBefore }) {
 
   const handleOpenModal = async () => {
     try {
-      onPayBefore?.();
+      onPayBefore();
+
       await fetchSecret();
     } catch (err) {
       console.error('[handleOpenModal Error]', err);
@@ -97,21 +109,22 @@ export default function StripePayment({ formValues, onPayBefore }) {
   };
 
   const handleCloseModal = () => {
-    setModalVisible(false);
+    setVisible(false);
+    setMainModal(false);
   };
 
   return (
     <>
       <Button
         onClick={handleOpenModal}
-        className={styles['connect-btn']}
+        className={styles['btnPayFiat']}
         type="primary"
       >
         Pay with Fiat
       </Button>
 
       <Modal
-        open={modalVisible}
+        open={visible}
         onCancel={handleCloseModal}
         footer={null}
         destroyOnClose
@@ -122,6 +135,7 @@ export default function StripePayment({ formValues, onPayBefore }) {
             <CheckoutForm
               clientSecret={clientSecret}
               onCancel={handleCloseModal}
+              orderId={orderId}
             />
           </Elements>
         )}
